@@ -677,7 +677,7 @@ window.__glGlobe=function(){
   {en:'Riyadh, Saudi Arabia',ar:'الرياض',ll:[46.68,24.71],ids:['nearest-mosque','digitizing','school-coverage','school-routes','geometric-network','al-saada-3d']},
   {en:'Abu Hummos, Damanhur',ar:'أبو حمص، دمنهور',ll:[30.30,31.10],ids:['abu-hummos']}];
  const have=id=>window.SITE&&window.SITE.projects.some(p=>p.id===id);
- PLACES.forEach(p=>{p.n=p.ids.filter(have).length;const la=p.ll[1]*Math.PI/180,lo=p.ll[0]*Math.PI/180;p.v=new THREE.Vector3(-Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo))});
+ PLACES.forEach(p=>{p.n=p.ids.filter(have).length;const la=p.ll[1]*Math.PI/180,lo=p.ll[0]*Math.PI/180;p.v=new THREE.Vector3(Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo))});
  const arN=n=>n===1?'مشروع واحد':n===2?'مشروعان':n+' مشاريع';
  const host=canvas.parentNode,ov=document.createElement('canvas');
  ov.setAttribute('aria-hidden','true');ov.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:1';
@@ -720,8 +720,8 @@ window.__glGlobe=function(){
    octx.restore();
   });
  }
- group.rotation.y=-.545;group.rotation.x=.38;
- let targetX=.38,targetY=-.545,drag=false,lastX=0,lastY=0,visible=true;
+ group.rotation.y=-2.116;group.rotation.x=.38;
+ let targetX=.38,targetY=-2.116,drag=false,lastX=0,lastY=0,visible=true;
  canvas.style.pointerEvents='auto';canvas.style.touchAction='pan-y';
  canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{if(!drag)return;targetY+=(e.clientX-lastX)*.006;targetX+=(e.clientY-lastY)*.004;targetX=Math.max(-.65,Math.min(.65,targetX));lastX=e.clientX;lastY=e.clientY});
@@ -831,4 +831,4 @@ new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){start();o.disconnect()}
 })();
 </script>
 </body>
- </html>
+   </html>
