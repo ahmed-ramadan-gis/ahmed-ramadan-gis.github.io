@@ -674,8 +674,8 @@ window.__glGlobe=function(){
   // Project pins with arrows and labels (drawn on an overlay canvas, turn with the globe)
  const PLACES=[
   {en:'Louisiana, USA',ar:'لويزيانا',ll:[-91.96,30.98],ids:['louisiana-density','lafourche']},
-  {en:'Riyadh, Saudi Arabia',ar:'الرياض',ll:[46.68,24.71],ids:['nearest-mosque','digitizing','school-coverage','school-routes','geometric-network','al-saada-3d']},
-  {en:'Abu Hummos, Damanhur',ar:'أبو حمص، دمنهور',ll:[30.30,31.10],ids:['abu-hummos']}];
+  {en:'Riyadh, Saudi Arabia',ar:'الرياض',ll:[46.68,24.71],d:[.1,1],ids:['nearest-mosque','digitizing','school-coverage','school-routes','geometric-network','al-saada-3d']},
+  {en:'Abu Hummos, Damanhur',ar:'أبو حمص، دمنهور',ll:[30.30,31.10],d:[-.7,-.7],ids:['abu-hummos']}];
  const have=id=>window.SITE&&window.SITE.projects.some(p=>p.id===id);
  PLACES.forEach(p=>{p.n=p.ids.filter(have).length;const la=p.ll[1]*Math.PI/180,lo=p.ll[0]*Math.PI/180;p.v=new THREE.Vector3(Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo))});
  const arN=n=>n===1?'مشروع واحد':n===2?'مشروعان':n+' مشاريع';
@@ -702,6 +702,7 @@ window.__glGlobe=function(){
    wp.project(camera);
    const x=ox+(wp.x+1)/2*cw,y=oy+(1-wp.y)/2*cr.height;
    let ux=x-ccx,uy=y-ccy-rr*.25;const m=Math.hypot(ux,uy)||1;ux/=m;uy/=m;
+   if(p.d){const dm=Math.hypot(p.d[0],p.d[1]);ux=p.d[0]/dm;uy=p.d[1]/dm}
    // keep labels on screen: point inward if the outward side is off the viewport
    if(x+ux*rr*.45>ovW-fs*6&&ux>0)ux=-Math.abs(ux)||-.5;
    const len=rr*.36,ex=x+ux*len,ey=y+uy*len,hx=ux*12,hy=uy*12,px=-uy,py=ux;
