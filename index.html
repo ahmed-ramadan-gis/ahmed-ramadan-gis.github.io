@@ -665,13 +665,13 @@ window.__glGlobe=function(){
  const texture=new THREE.CanvasTexture(map);texture.colorSpace=THREE.SRGBColorSpace;
  const earth=new THREE.Mesh(new THREE.SphereGeometry(1,56,36),new THREE.MeshPhongMaterial({map:texture,shininess:18,specular:new THREE.Color('#4ADE9A')}));
  group.add(earth);
- const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.045,40,28),new THREE.MeshBasicMaterial({color:0xe3a35f,transparent:true,opacity:.13,side:THREE.BackSide}));
+ const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.045,40,28),new THREE.MeshBasicMaterial({color:0x4ADE9A,transparent:true,opacity:.13,side:THREE.BackSide}));
  group.add(atmosphere);
- scene.add(new THREE.AmbientLight(0xd9d0c4,1.4));
+ scene.add(new THREE.AmbientLight(0xd0d0d0,1.4));
  const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-3,2,4);scene.add(sun);
  // Cairo marker, positioned on the globe surface.
  const lat=30.04*Math.PI/180,lon=31.24*Math.PI/180;
- const marker=new THREE.Mesh(new THREE.SphereGeometry(.025,16,12),new THREE.MeshBasicMaterial({color:0xf7d3aa}));
+ const marker=new THREE.Mesh(new THREE.SphereGeometry(.025,16,12),new THREE.MeshBasicMaterial({color:0x86EFC0}));
  marker.position.set(-Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon));
  group.add(marker);
  let targetX=0,targetY=0,drag=false,lastX=0,lastY=0,visible=true;
@@ -784,4 +784,4 @@ new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){start();o.disconnect()}
 })();
 </script>
 </body>
-</html>
+   </html>
