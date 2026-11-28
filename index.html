@@ -243,7 +243,7 @@ canvas.globe:active{cursor:grabbing}
 canvas.globe{width:min(680px,52vw);right:-8%;opacity:.95}
 @media(max-width:860px){canvas.globe{width:96vw;right:-22%;top:64%;opacity:.75}}
 @media(min-width:861px){[dir=rtl] canvas.globe{right:auto;left:-8%}}
-#pmap.pfs{position:fixed;inset:0;width:auto;height:100vh;height:100dvh;margin:0;border-radius:0;border:0;z-index:1100}
+#pmap.pfs{position:fixed;inset:0;width:auto;height:100vh;height:100dvh;margin:0;border-radius:0;border:0;z-index:150}
 html.pfs-open{overflow:hidden}html.pfs-open .nav,html.pfs-open #sat,html.pfs-open #sat-fx,html.pfs-open .sat{display:none!important}
 #pmap .pfs-btn{display:flex;align-items:center;justify-content:center;width:34px;height:34px;color:#121212;background:#fff}
 @media(pointer:coarse){#pmap .pfs-btn{width:44px;height:44px}}
@@ -842,7 +842,7 @@ function init(){
  box.addEventListener('click',()=>map.scrollWheelZoom.enable(),{once:true});
  const T=ar?{o:'ملء الشاشة',c:'إغلاق ملء الشاشة'}:{o:'Full screen',c:'Exit full screen'};
  const root=document.documentElement,x=document.createElement('button');x.type='button';x.className='pfs-x';x.textContent='\u2715  '+T.c;x.hidden=true;box.appendChild(x);
- function fs(on){if(on===box.classList.contains('pfs'))return;box.classList.toggle('pfs',on);root.classList.toggle('pfs-open',on);x.hidden=!on;
+ let ph=null;function fs(on){if(on===box.classList.contains('pfs'))return;if(on){ph=document.createElement('div');ph.style.height=box.offsetHeight+'px';ph.style.margin='24px 0 8px';box.before(ph);document.body.appendChild(box)}else if(ph){ph.replaceWith(box);ph=null}box.classList.toggle('pfs',on);root.classList.toggle('pfs-open',on);x.hidden=!on;
   if(on)map.scrollWheelZoom.enable();else map.scrollWheelZoom.disable();
   setTimeout(()=>map.invalidateSize(),60);setTimeout(()=>map.invalidateSize(),350)}
  const FS=L.Control.extend({options:{position:'topleft'},onAdd(){const c=L.DomUtil.create('div','leaflet-bar'),a=L.DomUtil.create('a','pfs-btn',c);a.href='#';a.setAttribute('role','button');a.title=T.o;a.setAttribute('aria-label',T.o);
@@ -855,4 +855,4 @@ new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){start();o.disconnect()}
 })();
 </script>
 </body>
- </html>
+          </html>
