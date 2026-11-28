@@ -242,7 +242,14 @@ canvas.globe:active{cursor:grabbing}
 .orb,.glow{display:none!important}.hero{background:var(--bg)!important}
 canvas.globe{width:min(680px,52vw);right:-8%;opacity:.95}
 @media(max-width:860px){canvas.globe{width:96vw;right:-22%;top:64%;opacity:.75}}
-@media(min-width:861px){[dir=rtl] canvas.globe{right:auto;left:-8%}}</style>
+@media(min-width:861px){[dir=rtl] canvas.globe{right:auto;left:-8%}}
+#pmap.pfs{position:fixed;inset:0;width:auto;height:100vh;height:100dvh;margin:0;border-radius:0;border:0;z-index:1100}
+html.pfs-open{overflow:hidden}html.pfs-open .nav,html.pfs-open #sat,html.pfs-open #sat-fx,html.pfs-open .sat{display:none!important}
+#pmap .pfs-btn{display:flex;align-items:center;justify-content:center;width:34px;height:34px;color:#121212;background:#fff}
+@media(pointer:coarse){#pmap .pfs-btn{width:44px;height:44px}}
+#pmap .pfs-x{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1200;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(18,18,18,.92);color:var(--text);font:600 .95rem Cairo,Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#pmap .pfs-x[hidden]{display:none}
+</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ahmed Ramadan","jobTitle":"Aspiring GIS Specialist","address":{"@type":"PostalAddress","addressLocality":"Cairo","addressCountry":"EG"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Cairo University"},"url":"https://ahmed-ramadan-gis.github.io/","sameAs":["https://www.linkedin.com/in/ahmed-ramadan-bb1805451/","https://github.com/ahmed-ramadan-gis"]}</script>
 </head>
 <body>
@@ -833,9 +840,19 @@ function init(){
   L.circleMarker(p.ll,{radius:9,color:'#86EFC0',weight:2,fillColor:'#4ADE9A',fillOpacity:.8}).addTo(map).bindPopup(d);pts.push(p.ll)});
  map.fitBounds(pts,{padding:[40,40],maxZoom:5});
  box.addEventListener('click',()=>map.scrollWheelZoom.enable(),{once:true});
+ const T=ar?{o:'ملء الشاشة',c:'إغلاق ملء الشاشة'}:{o:'Full screen',c:'Exit full screen'};
+ const root=document.documentElement,x=document.createElement('button');x.type='button';x.className='pfs-x';x.textContent='\u2715  '+T.c;x.hidden=true;box.appendChild(x);
+ function fs(on){if(on===box.classList.contains('pfs'))return;box.classList.toggle('pfs',on);root.classList.toggle('pfs-open',on);x.hidden=!on;
+  if(on)map.scrollWheelZoom.enable();else map.scrollWheelZoom.disable();
+  setTimeout(()=>map.invalidateSize(),60);setTimeout(()=>map.invalidateSize(),350)}
+ const FS=L.Control.extend({options:{position:'topleft'},onAdd(){const c=L.DomUtil.create('div','leaflet-bar'),a=L.DomUtil.create('a','pfs-btn',c);a.href='#';a.setAttribute('role','button');a.title=T.o;a.setAttribute('aria-label',T.o);
+  a.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  L.DomEvent.disableClickPropagation(c);L.DomEvent.on(a,'click',e=>{L.DomEvent.preventDefault(e);fs(true)});return c}});
+ new FS().addTo(map);x.onclick=()=>fs(false);
+ document.addEventListener('keydown',e=>{const lb=document.getElementById('lb');if(e.key==='Escape'&&box.classList.contains('pfs')&&!(lb&&!lb.hidden))fs(false)});
 }
 new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){start();o.disconnect()}},{rootMargin:'300px'}).observe(box);
 })();
 </script>
 </body>
-   </html>
+ </html>
