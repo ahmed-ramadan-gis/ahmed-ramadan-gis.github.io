@@ -674,7 +674,7 @@ window.__glGlobe=function(){
   // Project pins with arrows and labels (drawn on an overlay canvas, turn with the globe)
  const PLACES=[
   {en:'Louisiana, USA',ar:'لويزيانا',ll:[-91.96,30.98],ids:['louisiana-density','lafourche']},
-  {en:'Riyadh, Saudi Arabia',ar:'الرياض',ll:[46.68,24.71],d:[.1,1],ids:['nearest-mosque','digitizing','school-coverage','school-routes','geometric-network','al-saada-3d']},
+  {en:'Riyadh, Saudi Arabia',ar:'الرياض',ll:[46.68,24.71],d:[-.15,1],ids:['nearest-mosque','digitizing','school-coverage','school-routes','geometric-network','al-saada-3d']},
   {en:'Abu Hummos, Damanhur',ar:'أبو حمص، دمنهور',ll:[30.30,31.10],d:[-.7,-.7],ids:['abu-hummos']}];
  const have=id=>window.SITE&&window.SITE.projects.some(p=>p.id===id);
  PLACES.forEach(p=>{p.n=p.ids.filter(have).length;const la=p.ll[1]*Math.PI/180,lo=p.ll[0]*Math.PI/180;p.v=new THREE.Vector3(Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo))});
@@ -713,9 +713,11 @@ window.__glGlobe=function(){
    octx.strokeStyle=AC2;octx.fillStyle=AC2;octx.lineWidth=2;
    octx.beginPath();octx.moveTo(ex,ey);octx.lineTo(x+hx+ux*10,y+hy+uy*10);octx.stroke();
    octx.beginPath();octx.moveTo(x+hx,y+hy);octx.lineTo(x+hx+ux*10+px*5,y+hy+uy*10+py*5);octx.lineTo(x+hx+ux*10-px*5,y+hy+uy*10-py*5);octx.closePath();octx.fill();
-   const side=ux>.35?1:ux<-.35?-1:0,lx=ex+side*8,by=side?ey:(uy<0?ey-fs*1.6:ey+fs*1.6);
+   const side=ux>.35?1:ux<-.35?-1:0;let lx=ex+side*8;const by=side?ey:(uy<0?ey-fs*1.9:ey+fs*1.9);
    octx.direction=ar?'rtl':'ltr';octx.textAlign=side>0?'left':side<0?'right':'center';octx.textBaseline='middle';octx.lineWidth=5;octx.strokeStyle=BG;
    const name=ar?p.ar:p.en,sub=ar?arN(p.n):p.n+(p.n===1?' project':' projects'),F='Cairo,Inter,system-ui,sans-serif';
+   octx.font='600 '+fs+'px '+F;const tw=octx.measureText(name).width+4;
+   if(side>0)lx=Math.min(lx,ovW-tw-6);else if(side<0)lx=Math.max(lx,tw+6);else lx=Math.max(tw/2+6,Math.min(ovW-tw/2-6,lx));
    octx.font='600 '+fs+'px '+F;octx.strokeText(name,lx,by-fs*.6);octx.fillStyle=TX;octx.fillText(name,lx,by-fs*.6);
    octx.font='400 '+(fs*.82)+'px '+F;octx.strokeText(sub,lx,by+fs*.6);octx.fillStyle=MU;octx.fillText(sub,lx,by+fs*.6);
    octx.restore();
