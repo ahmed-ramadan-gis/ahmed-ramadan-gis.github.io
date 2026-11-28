@@ -239,7 +239,7 @@ canvas.globe:active{cursor:grabbing}
 @media(prefers-reduced-motion:reduce){.hero::after,.hero .grid-bg{animation:none!important}.hero::after{display:none}}
 
 @media(max-width:860px){.photo{animation:none;box-shadow:0 0 30px rgba(74,222,154,.35)}.timeline .item::before{animation:none}.nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(18,18,18,.94)}.bar i::after{animation:none}}
-</style>
+@media(min-width:0px){.orb,.glow{display:none!important}.hero{background:var(--bg)!important}}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ahmed Ramadan","jobTitle":"Aspiring GIS Specialist","address":{"@type":"PostalAddress","addressLocality":"Cairo","addressCountry":"EG"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Cairo University"},"url":"https://ahmed-ramadan-gis.github.io/","sameAs":["https://www.linkedin.com/in/ahmed-ramadan-bb1805451/","https://github.com/ahmed-ramadan-gis"]}</script>
 </head>
 <body>
@@ -663,18 +663,63 @@ window.__glGlobe=function(){
  c.fillStyle='#454545';c.strokeStyle='#86EFC0';c.lineWidth=1;
  for(const ring of LAND){c.beginPath();ring.forEach(([lon,lat],i)=>{const x=(lon+180)/360*map.width,y=(90-lat)/180*map.height;i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();c.fill();c.stroke()}
  const texture=new THREE.CanvasTexture(map);texture.colorSpace=THREE.SRGBColorSpace;
- const earth=new THREE.Mesh(new THREE.SphereGeometry(1,56,36),new THREE.MeshPhongMaterial({map:texture,shininess:18,specular:new THREE.Color('#4ADE9A')}));
+ const earth=new THREE.Mesh(new THREE.SphereGeometry(1,56,36),new THREE.MeshPhongMaterial({map:texture,shininess:8,specular:new THREE.Color('#333333')}));
  group.add(earth);
- const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.045,40,28),new THREE.MeshBasicMaterial({color:0x4ADE9A,transparent:true,opacity:.13,side:THREE.BackSide}));
+ const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.045,40,28),new THREE.MeshBasicMaterial({color:0x888888,transparent:true,opacity:.08,side:THREE.BackSide}));
  group.add(atmosphere);
  scene.add(new THREE.AmbientLight(0xd0d0d0,1.4));
  const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-3,2,4);scene.add(sun);
- // Cairo marker, positioned on the globe surface.
- const lat=30.04*Math.PI/180,lon=31.24*Math.PI/180;
- const marker=new THREE.Mesh(new THREE.SphereGeometry(.025,16,12),new THREE.MeshBasicMaterial({color:0x86EFC0}));
- marker.position.set(-Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon));
- group.add(marker);
- let targetX=0,targetY=0,drag=false,lastX=0,lastY=0,visible=true;
+  // Project pins with arrows and labels (drawn on an overlay canvas, turn with the globe)
+ const PLACES=[
+  {en:'Louisiana, USA',ar:'لويزيانا',ll:[-91.96,30.98],ids:['louisiana-density','lafourche']},
+  {en:'Riyadh, Saudi Arabia',ar:'الرياض',ll:[46.68,24.71],ids:['nearest-mosque','digitizing','school-coverage','school-routes','geometric-network','al-saada-3d']},
+  {en:'Abu Hummos, Damanhur',ar:'أبو حمص، دمنهور',ll:[30.30,31.10],ids:['abu-hummos']}];
+ const have=id=>window.SITE&&window.SITE.projects.some(p=>p.id===id);
+ PLACES.forEach(p=>{p.n=p.ids.filter(have).length;const la=p.ll[1]*Math.PI/180,lo=p.ll[0]*Math.PI/180;p.v=new THREE.Vector3(-Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo))});
+ const arN=n=>n===1?'مشروع واحد':n===2?'مشروعان':n+' مشاريع';
+ const host=canvas.parentNode,ov=document.createElement('canvas');
+ ov.setAttribute('aria-hidden','true');ov.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:1';
+ host.insertBefore(ov,canvas.nextSibling);
+ const octx=ov.getContext('2d'),cs=getComputedStyle(document.documentElement);
+ const cv_=(n,d)=>cs.getPropertyValue(n).trim()||d;
+ const AC=cv_('--accent','#4ADE9A'),AC2=cv_('--accent2','#86EFC0'),MU=cv_('--muted','#A3A3A3'),TX=cv_('--text','#ECECEC'),BG=cv_('--bg','#121212');
+ let ovW=0,ovH=0,dpr=1;
+ function sizeOv(){const r=host.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);ovW=r.width;ovH=r.height;ov.width=Math.round(ovW*dpr);ov.height=Math.round(ovH*dpr);ov.style.width=ovW+'px';ov.style.height=ovH+'px'}
+ new ResizeObserver(sizeOv).observe(host);sizeOv();
+ const wp=new THREE.Vector3();
+ function drawPins(){
+  octx.setTransform(dpr,0,0,dpr,0,0);octx.clearRect(0,0,ovW,ovH);
+  const cr=canvas.getBoundingClientRect(),hr=host.getBoundingClientRect(),ox=cr.left-hr.left,oy=cr.top-hr.top;
+  const ar=document.documentElement.lang==='ar',cw=cr.width,fs=Math.max(11,Math.min(17,cw*.032));
+  const rr=cw*.4,ccx=ox+cw/2,ccy=oy+cr.height/2;
+  group.updateMatrixWorld(true);
+  PLACES.forEach(p=>{
+   wp.copy(p.v).applyMatrix4(group.matrixWorld);
+   if(wp.z<=.3)return;
+   const al=Math.min(1,(wp.z-.3)/.3);
+   wp.project(camera);
+   const x=ox+(wp.x+1)/2*cw,y=oy+(1-wp.y)/2*cr.height;
+   let ux=x-ccx,uy=y-ccy-rr*.25;const m=Math.hypot(ux,uy)||1;ux/=m;uy/=m;
+   // keep labels on screen: point inward if the outward side is off the viewport
+   if(x+ux*rr*.45>ovW-fs*6&&ux>0)ux=-Math.abs(ux)||-.5;
+   const len=rr*.36,ex=x+ux*len,ey=y+uy*len,hx=ux*12,hy=uy*12,px=-uy,py=ux;
+   octx.save();octx.globalAlpha=al;octx.lineCap='round';octx.lineJoin='round';
+   const k=((performance.now()+p.ll[0]*9+360)%1600)/1600;
+   octx.beginPath();octx.arc(x,y,4+k*14,0,7);octx.strokeStyle=AC2;octx.globalAlpha=al*(1-k)*.7;octx.lineWidth=1.5;octx.stroke();octx.globalAlpha=al;
+   octx.beginPath();octx.arc(x,y,4,0,7);octx.fillStyle=AC2;octx.fill();
+   octx.strokeStyle=AC2;octx.fillStyle=AC2;octx.lineWidth=2;
+   octx.beginPath();octx.moveTo(ex,ey);octx.lineTo(x+hx+ux*10,y+hy+uy*10);octx.stroke();
+   octx.beginPath();octx.moveTo(x+hx,y+hy);octx.lineTo(x+hx+ux*10+px*5,y+hy+uy*10+py*5);octx.lineTo(x+hx+ux*10-px*5,y+hy+uy*10-py*5);octx.closePath();octx.fill();
+   const side=ux>.35?1:ux<-.35?-1:0,lx=ex+side*8,by=side?ey:(uy<0?ey-fs*1.6:ey+fs*1.6);
+   octx.direction=ar?'rtl':'ltr';octx.textAlign=side>0?'left':side<0?'right':'center';octx.textBaseline='middle';octx.lineWidth=5;octx.strokeStyle=BG;
+   const name=ar?p.ar:p.en,sub=ar?arN(p.n):p.n+(p.n===1?' project':' projects'),F='Cairo,Inter,system-ui,sans-serif';
+   octx.font='600 '+fs+'px '+F;octx.strokeText(name,lx,by-fs*.6);octx.fillStyle=TX;octx.fillText(name,lx,by-fs*.6);
+   octx.font='400 '+(fs*.82)+'px '+F;octx.strokeText(sub,lx,by+fs*.6);octx.fillStyle=MU;octx.fillText(sub,lx,by+fs*.6);
+   octx.restore();
+  });
+ }
+ group.rotation.y=-.545;group.rotation.x=.38;
+ let targetX=.38,targetY=-.545,drag=false,lastX=0,lastY=0,visible=true;
  canvas.style.pointerEvents='auto';canvas.style.touchAction='pan-y';
  canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{if(!drag)return;targetY+=(e.clientX-lastX)*.006;targetX+=(e.clientY-lastY)*.004;targetX=Math.max(-.65,Math.min(.65,targetX));lastX=e.clientX;lastY=e.clientY});
@@ -688,7 +733,7 @@ window.__glGlobe=function(){
    if(!drag&&window.MOTION&&window.MOTION.pref!=='off')targetY+=.0013;
    group.rotation.y+=(targetY-group.rotation.y)*.045;
    group.rotation.x+=(targetX-group.rotation.x)*.045;
-   renderer.render(scene,camera);frame++;
+   renderer.render(scene,camera);drawPins();frame++;
  }
  animate();
 };
@@ -763,7 +808,7 @@ const PINS=[
  {n:'Al-Saada, Riyadh',a:'حي السعادة، الرياض',ll:[24.681,46.825],ids:['nearest-mosque','digitizing','school-coverage','school-routes','geometric-network','al-saada-3d']},
  {n:'Louisiana State, USA',a:'ولاية لويزيانا، الولايات المتحدة',ll:[31.0,-92.0],ids:['louisiana-density']},
  {n:'Lafourche Parish, Louisiana',a:'بلدية لافورش، لويزيانا',ll:[29.6,-90.5],ids:['lafourche']},
- {n:'Abu Hummos, Egypt',a:'أبو حمص، مصر',ll:[31.10,30.30],ids:['abu-hummos']}];
+ {n:'Abu Hummos, Damanhur',a:'أبو حمص، دمنهور',ll:[31.10,30.30],ids:['abu-hummos']}];
 let started=false;
 function start(){if(started)return;started=true;
  const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);
@@ -784,4 +829,4 @@ new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){start();o.disconnect()}
 })();
 </script>
 </body>
-   </html>
+ </html>
