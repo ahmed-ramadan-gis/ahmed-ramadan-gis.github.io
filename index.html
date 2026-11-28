@@ -424,7 +424,10 @@ const root=document.documentElement;let lang='en';
 try{lang=localStorage.getItem('lang')||'en'}catch(e){}
 const m=document.getElementById('motion');
 if(m){const b=document.createElement('button');b.type='button';b.id='lang';b.className='motion-btn';b.textContent=lang==='ar'?'English':'العربية';
- b.onclick=()=>{try{localStorage.setItem('lang',lang==='ar'?'en':'ar')}catch(e){}location.reload()};m.after(b)}
+ b.onclick=()=>{const next=lang==='ar'?'en':'ar';try{localStorage.setItem('lang',next)}catch(e){}
+  let wait=0;const g=document.querySelector('canvas.globe');
+  try{if(g&&innerWidth>860&&(!window.MOTION||window.MOTION.on)){const p=(g.offsetParent||document.body).getBoundingClientRect(),r=g.getBoundingClientRect(),w=r.width,tl=next==='ar'?-.08*p.width:p.width-w+.08*p.width,dx=tl-(r.left-p.left);g.style.transition='transform .75s cubic-bezier(.65,0,.35,1)';g.style.transform='translate('+dx+'px,-50%)';wait=800}}catch(e){}
+  setTimeout(()=>location.reload(),wait)};m.after(b)}
 if(lang!=='ar')return;
 root.lang='ar';root.dir='rtl';
 const f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap';document.head.appendChild(f);
@@ -835,4 +838,4 @@ new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){start();o.disconnect()}
 })();
 </script>
 </body>
- </html>
+   </html>
