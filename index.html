@@ -689,7 +689,8 @@ window.__glGlobe=function(){
  const PLACES=[
   {en:'Louisiana, USA',ar:'لويزيانا',ll:[-91.96,30.98],ids:['louisiana-density','lafourche']},
   {en:'Riyadh, Saudi Arabia',ar:'الرياض',ll:[46.68,24.71],d:[-.15,1],ids:['nearest-mosque','digitizing','school-coverage','school-routes','geometric-network','al-saada-3d']},
-  {en:'Abu Hummos, Damanhur',ar:'أبو حمص، دمنهور',ll:[30.30,31.10],d:[-.7,-.7],ids:['abu-hummos']}];
+  {en:'Abu Hummos, Damanhur',ar:'أبو حمص، دمنهور',ll:[30.30,31.10],d:[-.7,-.7],ids:['abu-hummos']},
+  {en:'Albal, Valencia, Spain',ar:'ألبال، فالنسيا، إسبانيا',ll:[-0.4021,39.3965],ids:['valencia-flood']}];
  const have=id=>window.SITE&&window.SITE.projects.some(p=>p.id===id);
  PLACES.forEach(p=>{p.n=p.ids.filter(have).length;const la=p.ll[1]*Math.PI/180,lo=p.ll[0]*Math.PI/180;p.v=new THREE.Vector3(Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo))});
  const arN=n=>n===1?'مشروع واحد':n===2?'مشروعان':n+' مشاريع';
@@ -827,7 +828,8 @@ const PINS=[
  {n:'Al-Saada, Riyadh',a:'حي السعادة، الرياض',ll:[24.681,46.825],ids:['nearest-mosque','digitizing','school-coverage','school-routes','geometric-network','al-saada-3d']},
  {n:'Louisiana State, USA',a:'ولاية لويزيانا، الولايات المتحدة',ll:[31.0,-92.0],ids:['louisiana-density']},
  {n:'Lafourche Parish, Louisiana',a:'بلدية لافورش، لويزيانا',ll:[29.6,-90.5],ids:['lafourche']},
- {n:'Abu Hummos, Damanhur',a:'أبو حمص، دمنهور',ll:[31.10,30.30],ids:['abu-hummos']}];
+ {n:'Abu Hummos, Damanhur',a:'أبو حمص، دمنهور',ll:[31.10,30.30],ids:['abu-hummos']},
+ {n:'Albal, Valencia, Spain',a:'ألبال، فالنسيا، إسبانيا',ll:[39.3965,-0.4021],ids:['valencia-flood']}];
 let started=false;
 function start(){if(started)return;started=true;
  const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);
