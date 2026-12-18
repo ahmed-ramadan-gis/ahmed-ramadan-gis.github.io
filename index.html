@@ -532,6 +532,12 @@ const LB=document.createElement('div');LB.id='lb';LB.hidden=true;LB.innerHTML='<
 const cache={};let curUrl=null;
 function b64blob(b,t){const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:t})}
 async function load(name){if(cache[name])return cache[name];const r=await fetch('assets/'+name+'.txt');if(!r.ok)throw 0;const t=await r.text();cache[name]=t;return t}
+/* Video/image data is stored as base64 chunks in assets/<key>-N.txt. On Cloudflare Pages a
+   path that does not exist answers 200 with the site's index.html instead of a 404, so a
+   request for the chunk after the last real one "succeeds" with an HTML page. This returns
+   null for anything that is not a real base64 data chunk, so the loader stops there instead
+   of appending HTML to the base64 string (which made atob throw and the file never load). */
+async function chunk(name){try{const r=await fetch('assets/'+name+'.txt',{cache:'no-store'});if(!r.ok)return null;const ct=(r.headers.get('content-type')||'').toLowerCase();if(ct.indexOf('html')>=0)return null;const t=await r.text();const s=t.replace(/^\s+/,'');if(!s||s.charAt(0)==='<')return null;if(!/^[A-Za-z0-9+/=\s]+$/.test(s))return null;return t}catch(e){return null}}
 let state=null;
 async function show(){const p=S.projects[state.i],m=p.media[state.k],box=LB.querySelector('.lbm');
  LB.querySelector('.lbt').textContent=p.title;
@@ -540,11 +546,11 @@ async function show(){const p=S.projects[state.i],m=p.media[state.k],box=LB.quer
  if(p.media.length>1||m[0]==='imgs'){const items=[];p.media.forEach((mm,k)=>{if(mm[0]==='imgs')for(let q=0;q<3;q++)items.push([k,q,['Death','World','Confirmed'][q]]);else items.push([k,0,'Video'])});
   nav.innerHTML=items.map(([k,q,l])=>`<button type="button" data-k="${k}" data-q="${q}" aria-pressed="${k===state.k&&q===state.q}">${l}</button>`).join('')}
  box.innerHTML='<div class="lbl">Loading&hellip;</div>';
- try{let t;if(m[0]==='vid'){t=cache[m[1]];if(!t){t='';for(let k=0;k<8;k++){const r=await fetch('assets/'+m[1]+'-'+k+'.txt');if(!r.ok)break;t+=await r.text()}if(!t)throw 0;cache[m[1]]=t}}else t=await load(m[1]);if(!state||S.projects[state.i]!==p)return;
+ try{let t;if(m[0]==='vid'){t=cache[m[1]];if(!t){t='';for(let k=0;k<16;k++){const c=await chunk(m[1]+'-'+k);if(c===null)break;t+=c}if(!t)throw 0;cache[m[1]]=t}}else t=await load(m[1]);if(!state||S.projects[state.i]!==p)return;
   if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}
   if(m[0]==='img'){curUrl=URL.createObjectURL(b64blob(t,'image/jpeg'));box.innerHTML=`<img src="${curUrl}" alt="${esc(p.title)}">`}
   else if(m[0]==='imgs'){const arr=JSON.parse(t);curUrl=URL.createObjectURL(b64blob(arr[state.q],'image/jpeg'));box.innerHTML=`<img src="${curUrl}" alt="${esc(p.title)} (${['Death','World','Confirmed'][state.q]} view)">`}
-  else{curUrl=URL.createObjectURL(b64blob(t,'video/mp4'));box.innerHTML=`<video src="${curUrl}" poster="${TH[m[2]]||''}" controls muted playsinline preload="auto"></video>`;const v=box.querySelector('video');v.play().catch(()=>{})}
+  else{curUrl=URL.createObjectURL(b64blob(t,'video/mp4'));box.innerHTML=`<video src="${curUrl}" poster="${TH[m[2]]||''}" controls muted playsinline preload="auto"></video>`;const v=box.querySelector('video');v.addEventListener('error',()=>{box.innerHTML='<div class="lbl">Could not load this file. Check your connection and try again.</div>'});v.play().catch(()=>{})}
  }catch(e){box.innerHTML='<div class="lbl">Could not load this file. Check your connection and try again.</div>'}}
 function openLB(i){LB._opener=document.activeElement;state={i,k:0,q:0};LB.hidden=false;document.documentElement.classList.add('lbopen');show();LB.querySelector('.lbx').focus()}
 window.openProject=openLB;function closeLB(){LB.hidden=true;document.documentElement.classList.remove('lbopen');LB.querySelector('.lbm').innerHTML='';if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}state=null;if(LB._opener&&LB._opener.focus)LB._opener.focus()}
